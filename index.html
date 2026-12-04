@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<title>UMKM SMART FINANCE</title>
+<style>
+:root{--bg:#f2f5f9;--cd:#fff;--tx:#18222f;--mu:#5d6b7e;--bd:#d5dde8;--pr:#1f5fbf;--ok:#1f9d55;--wr:#d98a00;--er:#c8372d}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--cd:#1a222d;--tx:#e8edf3;--mu:#98a6b8;--bd:#2d3948;--pr:#5b9bff}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%}
+body{font:16px system-ui,Roboto,sans-serif;background:var(--bg);color:var(--tx);overscroll-behavior:none}
+#hd{position:fixed;top:0;left:0;right:0;z-index:5;background:var(--pr);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;font-size:19px;font-weight:700;box-shadow:0 2px 6px #0004}
+#hd small{display:block;font-size:12px;font-weight:400;opacity:.9}
+#v{padding:calc(env(safe-area-inset-top,0px) + 72px) 12px calc(env(safe-area-inset-bottom,0px) + 84px);max-width:560px;margin:0 auto}
+#nv{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+#nv button{flex:1;margin:0;border:0;background:none;color:var(--mu);padding:8px 0 7px;font-size:11px;border-radius:0;width:auto;font-weight:600}
+#nv button span{display:block;font-size:20px}#nv button.on{color:var(--pr)}
+.c{background:var(--cd);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+h2{font-size:15px;margin:0 0 8px}label,.n{font-size:12px;color:var(--mu);line-height:1.5}
+input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:var(--tx);font:inherit;font-size:15px;margin:4px 0 8px}
+select option{color:#000}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k div{border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:12px;color:var(--mu)}.k b{display:block;font-size:16px;margin-top:3px;color:var(--tx)}
+.bar{height:14px;background:var(--bd);border-radius:7px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%}
+.st{font-weight:600;padding:10px;border-radius:10px;border:1px solid var(--bd);margin:8px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.chips button{flex:0 0 auto;width:auto;margin:0;padding:9px 13px;background:var(--bd);color:var(--tx)}.chips button.on{background:var(--pr);color:#fff}
+button{padding:13px;border:0;border-radius:12px;background:var(--pr);color:#fff;font-weight:700;width:100%;margin-top:6px;font-size:15px}
+button.s{background:var(--mu)}button.g{background:var(--ok)}button.d{background:var(--er);width:auto;margin:0;padding:8px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--bd);font-size:14px}.row small{display:block;color:var(--mu);font-size:12px}
+.cm{display:grid;grid-template-columns:1.3fr auto auto;gap:6px;align-items:center}
+.seg{display:flex;gap:6px}.seg button{margin:0;background:var(--bd);color:var(--tx)}.seg button.on{background:var(--pr);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px 3px;border-bottom:1px solid var(--bd);text-align:right}td:first-child,th:first-child{text-align:left}
+.sc{overflow-x:auto}svg{width:100%;height:auto;display:block}
+#ts{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);background:#222;color:#fff;padding:12px;border-radius:10px;z-index:9;text-align:center;font-size:14px}
+</style></head><body>
+<header id="hd"></header><main id="v"></main><nav id="nv"></nav>
+<script>
+const $=id=>document.getElementById(id),LIM=5e8,RATE=.005,BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID'),num=v=>Math.min(1e12,Math.max(0,Math.floor(+v||0)));
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=n=>Array.from({length:12},()=>Array(n).fill(0)),today=()=>new Date().toISOString().slice(0,10);
+let S={yr:new Date().getFullYear(),ch:[{n:'Offline/WA',mp:false},{n:'ShopeeFood',mp:true},{n:'GoFood',mp:true}],d:blank(3)},T=[],K=[],tab='b',M=new Date().getMonth(),ty='in';
+try{const a=JSON.parse(localStorage.getItem('usf1')||'null');
+ if(a&&a.S&&a.S.ch&&a.S.d&&a.S.d.length==12){S=a.S;T=a.T||[];K=a.K||[]}
+ else{const x=JSON.parse(localStorage.getItem('pou2')||localStorage.getItem('pou')||'null');
+  if(x&&x.ch&&x.d&&x.d.length==12)S=x;else if(x&&x.n&&x.d&&x.d.length==12)S={yr:x.yr||S.yr,ch:x.n.map((n,i)=>({n:String(n||'Kanal'),mp:i>0})),d:x.d}}}catch(e){}
+S.d=S.d.map(r=>S.ch.map((_,j)=>num(r[j])));
+const save=()=>{try{localStorage.setItem('usf1',JSON.stringify({S,T,K}))}catch(e){}};
+function toast(m){const d=document.createElement('div');d.id='ts';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const inY=t=>t.date&&+t.date.slice(0,4)==S.yr,mo=t=>+t.date.slice(5,7)-1;
+const txIn=(m,j)=>T.reduce((a,t)=>a+(t.t=='in'&&inY(t)&&mo(t)==m&&t.j==j?t.amt:0),0);
+const outM=m=>T.reduce((a,t)=>a+(t.t=='out'&&inY(t)&&mo(t)==m?t.amt:0),0);
+const val=(m,j)=>S.d[m][j]+txIn(m,j);
+function calc(){let cum=0,cross=-1,rows=[],pc=S.ch.map(()=>0),oc=0;
+ for(let i=0;i<12;i++){const r=S.ch.map((_,j)=>val(i,j)),t=r.reduce((a,b)=>a+b,0),mp=r.reduce((a,b,j)=>a+(S.ch[j].mp?b:0),0),o=outM(i);cum+=t;oc+=o;if(cross<0&&cum>LIM)cross=i;
+  let pg=0;if(cross>=0&&i>cross){pg=Math.round(mp*RATE);r.forEach((v,j)=>{if(S.ch[j].mp)pc[j]+=Math.round(v*RATE)})}
+  rows.push({t,mp,of:t-mp,o,cum,pg,l:t-o-pg})}
+ const pg=rows.reduce((a,b)=>a+b.pg,0);return{rows,cum,cross,pg,pc,oc,fin:Math.round(Math.max(0,cum-LIM)*RATE)}}
+function ch1(R){const W=320,H=150,bw=W/12,mx=Math.max(1,...R.rows.map(r=>r.t));let a='<svg viewBox="0 0 '+W+' '+(H+16)+'" role="img" aria-label="Grafik omzet bulanan">';
+ R.rows.forEach((r,i)=>{const hm=r.mp/mx*H,ho=r.of/mx*H;a+='<rect x="'+(i*bw+3)+'" y="'+(H-hm-ho)+'" width="'+(bw-6)+'" height="'+ho+'" fill="#1f9d55"/><rect x="'+(i*bw+3)+'" y="'+(H-hm)+'" width="'+(bw-6)+'" height="'+hm+'" fill="#1f5fbf"/><text x="'+(i*bw+bw/2)+'" y="'+(H+12)+'" font-size="8" text-anchor="middle" fill="#8896a8">'+BL[i]+'</text>'});
+ return a+'<text x="2" y="9" font-size="8" fill="#8896a8">maks '+rp(mx)+'</text></svg><div class="n">Biru: marketplace · Hijau: offline/lainnya</div>'}
+function ch2(R){const W=320,H=150,bw=W/12,cm=Math.max(R.cum,LIM)*1.1,y=v=>H-v/cm*H;
+ return '<svg viewBox="0 0 '+W+' '+(H+16)+'" role="img" aria-label="Grafik kumulatif"><line x1="0" x2="'+W+'" y1="'+y(LIM)+'" y2="'+y(LIM)+'" stroke="#c8372d" stroke-dasharray="4 3"/><polyline points="'+R.rows.map((r,i)=>(i*bw+bw/2)+','+y(r.cum)).join(' ')+'" fill="none" stroke="#1f5fbf" stroke-width="2.5"/>'+BL.map((b,i)=>'<text x="'+(i*bw+bw/2)+'" y="'+(H+12)+'" font-size="8" text-anchor="middle" fill="#8896a8">'+b+'</text>').join('')+'</svg><div class="n">Garis putus-putus merah: Rp500 juta</div>'}
+function status(R){const p=Math.min(100,R.cum/LIM*100),col=R.cum>LIM?'var(--er)':p>=80?'var(--wr)':'var(--ok)';let m;
+ if(R.cross>=0){const nx=R.cross<11?BL[R.cross+1]+' '+S.yr:'tahun berikutnya';m='Batas terlampaui di '+BL[R.cross]+'. Sampaikan pernyataan ke marketplace paling lambat akhir '+BL[R.cross]+'. Pemungutan 0,5% atas transaksi marketplace mulai '+nx+'.'}
+ else m=p>=80?'Mendekati batas. Siapkan pernyataan perubahan dan pembukuan.':'Masih di bawah batas Rp500 juta.';
+ return '<div class="bar"><i style="width:'+p+'%;background:'+col+'"></i></div><div class="n">'+p.toFixed(1)+'% dari batas Rp500 juta (marketplace + offline)</div><div class="st" style="color:'+col+'">'+m+'</div>'}
+const kp=a=>'<div class="k">'+a.map(x=>'<div>'+x[0]+'<b>'+x[1]+'</b></div>').join('')+'</div>';
+function vB(){const R=calc();return '<div class="c"><h2>Ringkasan '+S.yr+'</h2>'+kp([['Omzet kumulatif',rp(R.cum)],['Pengeluaran',rp(R.oc)],['Laba (omzet − keluar − pungutan)',rp(R.cum-R.oc-R.pg)],['Sisa menuju Rp500 juta',R.cum>=LIM?'Terlampaui '+rp(R.cum-LIM):rp(LIM-R.cum)]])+status(R)+'</div><div class="c"><h2>Omzet per bulan</h2>'+ch1(R)+'</div>'}
+const stk=()=>K.filter(k=>k.q<=k.min).length;
+function vC(){const o=T.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,25);
+ return '<div class="c"><h2>Catat transaksi</h2><div class="seg"><button class="'+(ty=='in'?'on':'')+'" onclick="ty=\'in\';render()">Penjualan</button><button class="'+(ty=='out'?'on':'')+'" onclick="ty=\'out\';render()">Pengeluaran</button></div>'
+ +'<label>Tanggal</label><input id="fd" type="date" value="'+today()+'">'
+ +(ty=='in'?'<label>Kanal</label><select id="fj">'+S.ch.map((c,j)=>'<option value="'+j+'">'+E(c.n)+'</option>').join('')+'</select>':'<label>Kategori</label><input id="fc" maxlength="30" placeholder="Bahan, gas, listrik, dll">')
+ +'<label>Nominal (Rp)</label><input id="fa" type="number" inputmode="numeric" min="0" placeholder="0"><label>Catatan (opsional)</label><input id="fn" maxlength="60"><button class="g" onclick="addTx()">Simpan</button></div>'
+ +'<div class="c"><h2>Transaksi terakhir</h2>'+(o.length?o.map(t=>'<div class="row"><div>'+(t.t=='in'?'＋ '+E((S.ch[t.j]||{n:'-'}).n):'－ '+E(t.cat||'Pengeluaran'))+'<small>'+E(t.date)+(t.note?' · '+E(t.note):'')+'</small></div><div style="text-align:right;color:var(--'+(t.t=='in'?'ok':'er')+')">'+rp(t.amt)+'<br><button class="d" onclick="delTx('+t.id+')">Hapus</button></div></div>').join(''):'<div class="n">Belum ada transaksi.</div>')+'</div>'}
+function vK(){return '<div class="c"><h2>Tambah barang</h2><label>Nama barang</label><input id="kn" maxlength="40"><label>Jumlah awal</label><input id="kq" type="number" inputmode="numeric" min="0"><label>Batas minimum (peringatan)</label><input id="km" type="number" inputmode="numeric" min="0" value="5"><button class="g" onclick="addK()">Simpan barang</button></div>'
+ +'<div class="c"><h2>Stok barang'+(stk()?' ('+stk()+' menipis)':'')+'</h2>'+(K.length?K.map(k=>'<div class="row"><div>'+E(k.n)+'<small style="color:'+(k.q<=k.min?'var(--er)':'var(--mu)')+'">Stok '+k.q+(k.q<=k.min?' · menipis':'')+'</small></div><div><button class="d" style="background:var(--mu)" onclick="kq('+k.id+',-1)">−</button> <button class="d" style="background:var(--ok)" onclick="kq('+k.id+',1)">＋</button> <button class="d" onclick="delK('+k.id+')">✕</button></div></div>').join(''):'<div class="n">Belum ada barang.</div>')+'</div>'}
+function vL(){const R=calc();let t='<tr><th>Bulan</th><th>Omzet</th><th>Keluar</th><th>Laba</th></tr>';R.rows.forEach((r,i)=>t+='<tr><td>'+BL[i]+'</td><td>'+rp(r.t)+'</td><td>'+rp(r.o)+'</td><td>'+rp(r.l)+'</td></tr>');
+ t+='<tr><th>Total</th><th>'+rp(R.cum)+'</th><th>'+rp(R.oc)+'</th><th>'+rp(R.cum-R.oc-R.pg)+'</th></tr>';
+ return '<div class="c"><h2>Laporan keuangan '+S.yr+'</h2><div class="sc"><table>'+t+'</table></div><div class="n">Laba = omzet − pengeluaran − pungutan marketplace (estimasi). Belum memperhitungkan modal barang.</div><button onclick="expM()">Bagikan laporan bulanan (CSV)</button><button onclick="expY()">Bagikan laporan tahunan (CSV)</button></div>'}
+function vP(){const R=calc();let f='';
+ S.ch.forEach((c,j)=>f+='<label>'+E(c.n)+(c.mp?' (marketplace)':' (offline)')+' – input manual'+(txIn(M,j)?' + '+rp(txIn(M,j))+' dari catatan':'')+'</label><input type="number" inputmode="numeric" min="0" value="'+(S.d[M][j]||'')+'" placeholder="0" oninput="setD('+j+',this.value)" onchange="render()">');
+ return '<div class="c"><h2>Pantau batas Rp500 juta</h2>'+kp([['Omzet kumulatif',rp(R.cum)],['Pungutan marketplace (estimasi)',rp(R.pg)],['PPh Final tahunan (estimasi)',rp(R.fin)],['Bulan batas terlampaui',R.cross<0?'-':BL[R.cross]]])+status(R)+ch2(R)+'</div>'
+ +'<div class="c"><h2>Input omzet bulanan</h2><label>Tahun pajak</label><input type="number" inputmode="numeric" value="'+S.yr+'" onchange="setYr(this.value)"><div class="chips">'+BL.map((b,i)=>'<button class="'+(i==M?'on':'')+'" onclick="M='+i+';render()">'+b+'</button>').join('')+'</div>'+f+'<div class="n">Omzet dari menu Catat otomatis ikut dihitung. Jangan input dua kali untuk penjualan yang sama.</div></div>'
+ +'<div class="c"><h2>Kanal jualan</h2><div class="n">Centang “marketplace” untuk kanal yang dipungut PPh oleh marketplace.</div>'+S.ch.map((c,j)=>'<div class="cm"><input value="'+E(c.n)+'" maxlength="30" onchange="chN('+j+',this.value)"><label><input type="checkbox" style="width:auto" '+(c.mp?'checked':'')+' onchange="chMp('+j+',this.checked)"> mp</label><button class="d" onclick="delCh('+j+')">✕</button></div>').join('')+'<button class="s" onclick="addCh()">+ Tambah kanal</button></div>'
+ +'<div class="c n"><b>Dasar hitung.</b> Batas Rp500 juta dihitung dari seluruh omzet tahun berjalan (marketplace + offline). Setelah batas terlewati di bulan X, pernyataan disampaikan paling lambat akhir bulan X dan pemungutan 0,5% atas transaksi marketplace berlaku mulai bulan berikutnya (contoh FAQ PMK 37/2025, pajak.go.id). PPh Final tahunan = 0,5% × omzet di atas Rp500 juta (PP 55/2022, WP orang pribadi). Selisih keduanya konsultasikan ke KPP. Ini estimasi, bukan nasihat pajak. Data tersimpan di HP ini.</div>'}
+function render(){const nav=[['b','🏠','Beranda'],['c','➕','Catat'],['k','📦','Stok'],['l','📊','Laporan'],['p','🧾','Pajak']];
+ $('hd').innerHTML='UMKM SMART FINANCE<small>'+({b:'Beranda',c:'Catat penjualan & pengeluaran',k:'Stok barang',l:'Laporan keuangan',p:'Pantau pajak UMKM'})[tab]+'</small>';
+ $('nv').innerHTML=nav.map(n=>'<button class="'+(n[0]==tab?'on':'')+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>').join('');
+ $('v').innerHTML=({b:vB,c:vC,k:vK,l:vL,p:vP})[tab]()}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function addTx(){const a=num($('fa').value),d=$('fd').value;if(!a||!d||+d.slice(0,4)<2020){toast('Isi tanggal dan nominal');return}
+ T.push({id:Date.now(),t:ty,date:d,j:ty=='in'?+$('fj').value:-1,cat:ty=='out'?$('fc').value.slice(0,30):'',amt:a,note:$('fn').value.slice(0,60)});save();toast('Tersimpan');render()}
+function delTx(id){if(confirm('Hapus transaksi ini?')){T=T.filter(t=>t.id!=id);save();render()}}
+function addK(){const n=$('kn').value.trim();if(!n){toast('Isi nama barang');return}K.push({id:Date.now(),n:n.slice(0,40),q:num($('kq').value),min:num($('km').value)});save();render()}
+function kq(id,d){const k=K.find(x=>x.id==id);if(k){k.q=Math.max(0,k.q+d);save();render()}}
+function delK(id){if(confirm('Hapus barang ini?')){K=K.filter(k=>k.id!=id);save();render()}}
+function setD(j,v){S.d[M][j]=num(v);save()}function setYr(v){S.yr=Math.min(2100,Math.max(2020,+v||S.yr));save();render()}
+function chN(j,v){S.ch[j].n=v.trim().slice(0,30)||'Kanal';save();render()}function chMp(j,c){S.ch[j].mp=c;save();render()}
+function addCh(){if(S.ch.length>=8){toast('Maksimal 8 kanal');return}S.ch.push({n:'Marketplace '+(S.ch.length+1),mp:true});S.d.forEach(r=>r.push(0));save();render()}
+function delCh(j){if(S.ch.length<2)return;if((S.d.some(r=>r[j])||T.some(t=>t.t=='in'&&t.j==j))&&!confirm('Hapus kanal beserta datanya?'))return;
+ S.ch.splice(j,1);S.d.forEach(r=>r.splice(j,1));T=T.filter(t=>!(t.t=='in'&&t.j==j));T.forEach(t=>{if(t.t=='in'&&t.j>j)t.j--});save();render()}
+const q=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+async function exp(name,txt){const C=window.Capacitor;
+ try{if(C&&C.isNativePlatform&&C.isNativePlatform()){const r=await C.Plugins.Filesystem.writeFile({path:name,data:'\ufeff'+txt,directory:'CACHE',encoding:'utf8'});await C.Plugins.Share.share({title:name,files:[r.uri]});return}}catch(e){toast('Gagal membagikan file');return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function expM(){const R=calc();let c=['Bulan',...S.ch.map(x=>x.n+(x.mp?' (marketplace)':' (offline)')),'Omzet','Pengeluaran','Pungutan marketplace (estimasi)','Laba','Kumulatif'].map(q).join(',')+'\n';
+ R.rows.forEach((r,i)=>c+=[BL[i]+' '+S.yr,...S.ch.map((_,j)=>val(i,j)),r.t,r.o,r.pg,r.l,r.cum].map(q).join(',')+'\n');exp('laporan-bulanan-'+S.yr+'.csv',c)}
+function expY(){const R=calc();let c=['Kanal','Jenis','Omzet tahunan','Pungutan marketplace (estimasi)'].map(q).join(',')+'\n';
+ S.ch.forEach((x,j)=>c+=[x.n,x.mp?'marketplace':'offline',R.rows.reduce((a,r,i)=>a+val(i,j),0),R.pc[j]].map(q).join(',')+'\n');
+ c+=['TOTAL','',R.cum,R.pg].map(q).join(',')+'\n\n'+[['Batas bebas pajak',LIM],['Pengeluaran total',R.oc],['Laba (omzet - keluar - pungutan)',R.cum-R.oc-R.pg],['Bulan batas terlampaui',R.cross<0?'-':BL[R.cross]],['PPh Final tahunan estimasi (0,5% x kelebihan)',R.fin]].map(r=>r.map(q).join(',')).join('\n')+'\n';exp('laporan-tahunan-'+S.yr+'.csv',c)}
+render();
+</script></body></html>
